@@ -158,9 +158,16 @@ function draw(el,c,selected=null){
  box.innerHTML=s+"</svg>";
 }
 
+let initialQuery=(new URLSearchParams(location.search).get("q")||"").trim();
+const foldQuery=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function filtered(){
+ if(initialQuery&&/^#kartu=/.test(location.hash))initialQuery="";
  const want=tab==="sinyal"?"signal":tab==="panduan"?"guide":"";
  return all.filter(c=>{
+  if(initialQuery){
+   const hay=foldQuery([c.id,c.title,c.tick,c.sym,c.name,c.market,c.bias,c.cat,c.desc,c.takeaway].filter(Boolean).join(" "));
+   if(!foldQuery(initialQuery).split(/\s+/).every(term=>hay.includes(term)))return false;
+  }
   if(want&&c.type!==want)return false;
   if(filters.type&&c.type!==filters.type)return false;
   if(tab==="saved"&&!saved.has(c.id))return false;
@@ -180,7 +187,7 @@ function buildFeed(startId=null){
  if(!view.length){
   current=0;
   feed.innerHTML=html`<div class="state"><h2>${tab==="saved"?"Belum ada simpanan":"Tidak ada kartu yang cocok"}</h2><p>${tab==="saved"?"Ketuk Simpan pada kartu untuk membacanya kembali di sini.":"Coba ubah pasar, bias, atau jenis kartu."}</p><button class="primary" id="emptyReset">${tab==="saved"?"Kembali ke Untukmu":"Atur ulang filter"}</button></div>`;
-  $("#emptyReset").onclick=()=>{filters={market:"",bias:"",type:""};if(tab==="saved")tab="untukmu";buildFeed();};
+  $("#emptyReset").onclick=()=>{initialQuery="";filters={market:"",bias:"",type:""};if(tab==="saved")tab="untukmu";buildFeed();};
   updateCounter();return;
  }
  const frag=document.createDocumentFragment();
@@ -327,7 +334,7 @@ function filterSheet(){
 function openCard(id){
  closeSheet();
  const i=view.findIndex(c=>c.id===id);
- if(i<0){tab="untukmu";filters={market:"",bias:"",type:""};buildFeed(id);}
+ if(i<0){initialQuery="";tab="untukmu";filters={market:"",bias:"",type:""};buildFeed(id);}
  else go(i,true);
 }
 function savedSheet(){

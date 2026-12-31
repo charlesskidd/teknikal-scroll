@@ -265,7 +265,7 @@ function details(c){
    <h3>Kapan Dipakai / Sinyal Kunci</h3><p>${esc(c.when)}</p>
    <h3>Jebakan Umum</h3><p>${esc(c.trap)}</p>
    ${c.sections.map(s=>html`<h3>${esc(s.title)}</h3><ul>${s.items.map(x=>html`<li>${esc(x)}</li>`)}</ul>`)}
-   <div class="sheet-actions">${external(c.url,"Buka Analisis Teknikal",false)}</div>
+   <div class="sheet-actions">${external(c.url,"Buka Analisis Teknikal",false)}<button type="button" class="secondary" data-detail-copy="${esc(c.url)}">Salin Tautan</button></div>
    ${c.refs.length?html`<h3>Bacaan lanjutan</h3>${c.refs.map(r=>html`<a class="list-item" href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.label)}</strong><span class="go">↗</span></a>`)}`:""}
    <p class="muted" style="margin-top:18px">Materi edukasi, bukan rekomendasi investasi.</p>`);
   return;
@@ -302,7 +302,7 @@ function details(c){
  <h3>Sinyal screener terbaru</h3>
  ${c.signals.length?c.signals.map(s=>html`<div class="detail-row"><div><strong>${esc(s.label)}</strong><span class="badge ${cls(s.s)}">${esc(date(s.d))}</span></div><p>${esc(s.note)}</p></div>`).join(""):'<p class="muted">Tidak ada sinyal baru dalam jendela pemindaian.</p>'}
  ${c.dash.length?html`<h3>Catatan dashboard indikator</h3>${c.dash.map(x=>html`<div class="detail-row"><div><a href="${BASE}dashboard/${esc(x.k)}.html" target="_blank" rel="noopener"><strong>${esc(x.label)} ↗</strong></a><span class="badge ${cls(x.v)}">${esc(x.v)}</span></div><p>${esc(x.note)}</p></div>`)}`:""}
- <div class="sheet-actions">${external(c.url,"Buka Chart",false)}${external(c.conclusion,"Kesimpulan Multi-Timeframe")}</div>
+ <div class="sheet-actions">${external(c.url,"Buka Chart",false)}${external(c.conclusion,"Kesimpulan Multi-Timeframe")}<button type="button" class="secondary" data-detail-copy="${esc(c.url)}">Salin Tautan</button></div>
  <p class="muted" style="margin-top:18px;font-size:11px">Sumber: Analisis Teknikal, data Yahoo Finance. Grafik menampilkan tanggal lokal pasar. Garis EMA dan Bollinger yang tidak tersedia di dashboard dihitung dari riwayat harga asli. Untuk edukasi, bukan rekomendasi investasi.</p>`);
 }
 
@@ -483,4 +483,16 @@ async function init(){
  }
 }
 init();
+
+document.addEventListener('click',async function(e){
+ const b=e.target.closest&&e.target.closest('[data-detail-copy]');
+ if(!b)return;
+ const url=b.getAttribute('data-detail-copy');
+ let ok=false;
+ try{await navigator.clipboard.writeText(url);ok=true;}catch(err){
+  const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch(_){}ta.remove();
+ }
+ toast(ok?'Tautan disalin':'Gagal menyalin tautan');
+});
 })();

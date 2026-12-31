@@ -167,3 +167,8 @@ td:not(:first-child),th:not(:first-child){text-align:right}
  .rail{right:2px;width:48px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Keterbacaan teks analisis */
+.content .takeaway,.content .guide-desc,.content .guide-note p{font-size:15px;line-height:1.75}
+.sheet-body > p,.sheet-body li,.sheet-body .detail-row p{font-size:15px;line-height:1.75}
+.sheet-body .detail-row p{margin-top:6px}

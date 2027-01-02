@@ -49,16 +49,8 @@ const ICONS={
  random:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>'
 };
 const ico=k=>html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
-function rail(c){
- const on=saved.has(c.id);
- return html`<div class="rail">
- <button class="action" data-act="save" aria-label="${on?"Hapus dari simpanan":"Simpan kartu"}" aria-pressed="${on}"><span class="bubble">${ico("save")}</span>${on?"Tersimpan":"Simpan"}</button>
- <button class="action" data-act="detail"><span class="bubble">${ico("detail")}</span>Detail</button>
- <button class="action" data-act="copy"><span class="bubble">${ico("copy")}</span>Salin</button>
- <a class="action" href="${esc(c.url)}" target="_blank" rel="noopener" aria-label="Buka di Analisis Teknikal"><span class="bubble">${ico("open")}</span>Buka</a>
- <button class="action" data-act="random"><span class="bubble">${ico("random")}</span>Acak</button>
- </div>`;
-}
+function rail(c){return "";}
+function twoActions(c){return '<div class="two-actions"><a class="two-read" href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Baca</a><button type="button" data-detail-copy="'+esc(c.url)+'">Salin Tautan</button></div>';}
 const indicator=(label,value)=>html`<div class="ind"><span>${esc(label)}</span><strong title="${esc(value)}">${esc(value)}</strong></div>`;
 
 function render(el,i){
@@ -72,12 +64,12 @@ function render(el,i){
   if(bb.u!=null&&bb.l!=null)bbLabel=c.price>bb.u?"Di atas pita":c.price<bb.l?"Di bawah pita":c.price>=bb.m?"Atas tengah":"Bawah tengah";
   body=html`<div class="badge-row"><span class="badge b-market">${esc(c.market)}</span><span class="badge ${cls(c.bias)}">${esc(c.bias)}</span><span class="date">Data ${esc(date(c.date))}</span></div>
   <div class="asset-head">
-   <div class="asset-title"><h2>${esc(c.tick)}</h2><span class="asset-name" title="${esc(c.name)}">${esc(c.name)}</span></div>
+   <div class="asset-title"><h2 data-act="detail" tabindex="0">${esc(c.tick)}</h2><span class="asset-name" title="${esc(c.name)}">${esc(c.name)}</span></div>
    <div class="price-row"><span class="price">${esc(price(c))}</span>${c.cur?html`<span class="currency">${esc(c.cur)}</span>`:""}<span class="change ${changeClass(c.chg)}">${esc(pct(c.chg))}</span></div>
   </div>
   <div class="chart-panel">
    <div class="chart-meta"><span class="legend"><span><i></i>EMA 21</span><span><i class="second"></i>EMA 50</span></span>
-   <button class="chart-switch" data-act="chart" title="Ganti tampilan grafik">${(modes.get(c.id)||"candle")==="candle"?"Candlestick":"Garis"} ⇄</button></div>
+  </div>
    <div class="chart-body"></div>
    <div class="candle-readout">${esc(date(c.candles[0][0],true))} – ${esc(date(c.candles[c.candles.length-1][0],true))} · ${c.candles.length} candle harian</div>
   </div>
@@ -89,16 +81,16 @@ function render(el,i){
    ${indicator("EMA 50",price(c,d.e50))}
    ${indicator("Bollinger 20",bbLabel)}
   </div>
-  <p class="takeaway">${esc(c.takeaway)}</p>
-  <div class="card-bottom"><a class="primary" href="${esc(c.url)}" target="_blank" rel="noopener">↗ Buka Chart</a>${count}</div>`;
+  <p class="takeaway" data-act="detail">${esc(c.takeaway)}</p>
+  <div class="card-bottom two-bottom">${twoActions(c)}${count}</div>`;
  }else{
   body=html`<div class="badge-row"><span class="badge b-market">Panduan</span><span class="badge">${esc(c.cat)}</span></div>
-  <h2 class="guide-title">${esc(c.title)}</h2>
+  <h2 class="guide-title" data-act="detail" tabindex="0">${esc(c.title)}</h2>
   <div class="chart-panel"><div class="chart-meta"><span>Ilustrasi edukatif</span><span>Bukan data pasar</span></div><div class="chart-body">${c.svg}</div></div>
-  <p class="guide-desc">${esc(c.desc)}</p>
+  <p class="guide-desc" data-act="detail">${esc(c.desc)}</p>
   <div class="guide-note"><h3>Kapan Dipakai / Sinyal Kunci</h3><p>${esc(c.when)}</p></div>
   <div class="guide-note trap"><h3>Jebakan Umum</h3><p>${esc(c.trap)}</p></div>
-  <div class="card-bottom"><a class="primary" href="${esc(c.url)}" target="_blank" rel="noopener">↗ Buka Analisis</a>${count}</div>`;
+  <div class="card-bottom two-bottom">${twoActions(c)}${count}</div>`;
  }
  el.innerHTML=html`<div class="content">${body}</div>${rail(c)}`;
  el.dataset.rendered="1";
@@ -234,13 +226,7 @@ function toast(msg){
  const t=$("#toast");t.textContent=msg;t.classList.add("show");
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
 }
-function updateSaved(){
- $("#savedCount").textContent=String([...saved].filter(id=>byId.has(id)).length);
- document.querySelectorAll(".slide[data-rendered]").forEach(el=>{
-  const on=saved.has(el.dataset.id),b=el.querySelector('[data-act="save"]');
-  if(b){b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Hapus dari simpanan":"Simpan kartu");b.lastChild.textContent=on?"Tersimpan":"Simpan";}
- });
-}
+function updateSaved(){}
 function toggleSave(c){
  if(saved.has(c.id)){saved.delete(c.id);toast("Dihapus dari Simpanan");}
  else{saved.add(c.id);toast("Kartu disimpan");}
@@ -265,8 +251,7 @@ function details(c){
    <h3>Kapan Dipakai / Sinyal Kunci</h3><p>${esc(c.when)}</p>
    <h3>Jebakan Umum</h3><p>${esc(c.trap)}</p>
    ${c.sections.map(s=>html`<h3>${esc(s.title)}</h3><ul>${s.items.map(x=>html`<li>${esc(x)}</li>`)}</ul>`)}
-   <div class="sheet-actions">${external(c.url,"Buka Analisis Teknikal",false)}<button type="button" class="secondary" data-detail-copy="${esc(c.url)}">Salin Tautan</button></div>
-   ${c.refs.length?html`<h3>Bacaan lanjutan</h3>${c.refs.map(r=>html`<a class="list-item" href="${esc(r.url)}" target="_blank" rel="noopener"><strong>${esc(r.label)}</strong><span class="go">↗</span></a>`)}`:""}
+   ${twoActions(c)}
    <p class="muted" style="margin-top:18px">Materi edukasi, bukan rekomendasi investasi.</p>`);
   return;
  }
@@ -301,8 +286,8 @@ function details(c){
  </tbody></table>
  <h3>Sinyal screener terbaru</h3>
  ${c.signals.length?c.signals.map(s=>html`<div class="detail-row"><div><strong>${esc(s.label)}</strong><span class="badge ${cls(s.s)}">${esc(date(s.d))}</span></div><p>${esc(s.note)}</p></div>`).join(""):'<p class="muted">Tidak ada sinyal baru dalam jendela pemindaian.</p>'}
- ${c.dash.length?html`<h3>Catatan dashboard indikator</h3>${c.dash.map(x=>html`<div class="detail-row"><div><a href="${BASE}dashboard/${esc(x.k)}.html" target="_blank" rel="noopener"><strong>${esc(x.label)} ↗</strong></a><span class="badge ${cls(x.v)}">${esc(x.v)}</span></div><p>${esc(x.note)}</p></div>`)}`:""}
- <div class="sheet-actions">${external(c.url,"Buka Chart",false)}${external(c.conclusion,"Kesimpulan Multi-Timeframe")}<button type="button" class="secondary" data-detail-copy="${esc(c.url)}">Salin Tautan</button></div>
+ ${c.dash.length?html`<h3>Catatan dashboard indikator</h3>${c.dash.map(x=>html`<div class="detail-row"><div><strong>${esc(x.label)}</strong><span class="badge ${cls(x.v)}">${esc(x.v)}</span></div><p>${esc(x.note)}</p></div>`)}`:""}
+ ${twoActions(c)}
  <p class="muted" style="margin-top:18px;font-size:11px">Sumber: Analisis Teknikal, data Yahoo Finance. Grafik menampilkan tanggal lokal pasar. Garis EMA dan Bollinger yang tidak tersedia di dashboard dihitung dari riwayat harga asli. Untuk edukasi, bukan rekomendasi investasi.</p>`);
 }
 
@@ -380,6 +365,9 @@ function random(){
  if(i>=current)i++;
  go(i,true);
 }
+feed.addEventListener("keydown",e=>{
+ if((e.key==="Enter"||e.key===" ")&&e.target.matches('h2[data-act="detail"]')){e.preventDefault();e.stopPropagation();e.target.click();}
+});
 feed.addEventListener("click",e=>{
  const el=e.target.closest(".slide");if(!el)return;
  const c=byId.get(el.dataset.id);if(!c)return;
@@ -413,7 +401,6 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
  buildFeed();
 }));
 $("#filterBtn").onclick=filterSheet;
-$("#savedBtn").onclick=savedSheet;
 $("#menuBtn").onclick=menuSheet;
 $("#closeSheet").onclick=closeSheet;
 overlay.addEventListener("click",e=>{if(e.target===overlay)closeSheet();});
